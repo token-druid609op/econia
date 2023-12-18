@@ -1,4 +1,4 @@
-resource "terraform_data" "processor_image" {
+resource "terraform_data" "image" {
   input = "${var.repository_id}/processor" # Image ID.
   provisioner "local-exec" {
     command = join(" ", [
@@ -18,7 +18,7 @@ resource "terraform_data" "processor_image" {
 }
 
 # https://github.com/hashicorp/terraform-provider-google/issues/5832
-resource "terraform_data" "processor" {
+resource "terraform_data" "instance" {
   depends_on = [var.migrations_complete]
   provisioner "local-exec" {
     command = join(" && ", [
@@ -32,7 +32,7 @@ resource "terraform_data" "processor" {
           "GRPC_DATA_SERVICE_ADDRESS=${var.grpc_data_service_address}",
           "STARTING_VERSION=${var.starting_version}",
         ]),
-        "--container-image ${terraform_data.processor_image.output}"
+        "--container-image ${terraform_data.image.output}"
       ])
     ])
   }
